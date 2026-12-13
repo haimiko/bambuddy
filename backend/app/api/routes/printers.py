@@ -640,6 +640,10 @@ async def delete_printer(
 
     printer_manager.disconnect_printer(printer_id)
     wled_manager.remove_printer(printer_id)
+    from backend.app.services.camera_recorder import recording_manager
+
+    # Its camera recordings end now and keep what they recorded.
+    await recording_manager.stop_printer(printer_id)
     try:
         from backend.app.services.mqtt_relay import mqtt_relay
 
