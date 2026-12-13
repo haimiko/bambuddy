@@ -189,6 +189,7 @@ const DE_COGNATES = [
   'Version 2',  // stream overlay artwork picker (#3177) — same word in German
   'Filament (g)',  // maintenance interval types (#3086)
   'Link',  // external slot link field (#3874): the word used in this language too
+  '{{hours}} h → {{duration}}', 'Live, {{fps}} fps',  // camera recordings: "h" and "Live" are the DE terms
 ];
 
 // French cognates — many UI labels overlap with English exactly.
@@ -246,6 +247,7 @@ const FR_COGNATES = [
   'Page {{page}}',  // Manyfold model list pager (#1471) — "page" is the same word in French
   'Alternatives',  // #3462 multi-file print mode label — same word in French
   'Filament (g)',  // maintenance interval types (#3086)
+  '{{hours}} h → {{duration}}',  // camera recordings: "h" is the FR hour unit
 ];
 
 // Italian cognates.
@@ -288,6 +290,7 @@ const IT_COGNATES = [
   '{{filament}} @ {{temp}}°C',  // drying badge: filament code + universal °C
   'Skirt / brim',  // Italian slicer UIs keep the English terms
   'Link',  // external slot link field (#3874): the word used in this language too
+  '{{hours}} h → {{duration}}', 'Live, {{fps}} fps',  // camera recordings: "h" and "Live" are the IT terms
 ];
 
 // Japanese: very few cognates because of script difference. Almost
@@ -342,6 +345,7 @@ const PT_BR_COGNATES = [
   'Proxy', 'total: {{minutes}} min',
   '{{filament}} @ {{temp}}°C',  // drying badge: filament code + universal °C
   'Link',  // external slot link field (#3874): the word used in this language too
+  '{{hours}} h → {{duration}}',  // camera recordings: "h" is the PT hour unit
 ];
 
 // Chinese (Simplified): very few cognates beyond brand names.
@@ -417,6 +421,7 @@ const ES_COGNATES = [
   'Avery 5160 — US Letter sheet (25.4 × 66.7 mm × 30)',
   '{{filament}} @ {{temp}}°C',  // drying badge: filament code + universal °C
   'Simple',  // slicer settings visibility tier — identical word in Spanish
+  'Timelapse', '{{hours}} h → {{duration}}',  // camera recordings: "timelapse" is the usual ES term, "h" the hour unit
 ];
 
 // Swedish cognates — technical UI labels that Swedish speakers use verbatim
@@ -443,6 +448,7 @@ const SV_COGNATES = [
   'Prefix', 'Trend', 'max(global {{global}}d, SKU {{sku}}d)', 'Slicer',
   'Version 2',  // stream overlay artwork picker (#3177) — same word in Swedish
   'Filament (g)',  // maintenance interval types (#3086)
+  '{{hours}} h → {{duration}}', 'Live, {{fps}} fps',  // camera recordings: "h" and "Live" are the SV terms
 ];
 
 // Turkish cognates — technical UI labels that Turkish speakers use verbatim
@@ -465,6 +471,7 @@ const TR_COGNATES = [
   'EC984C,#6CD4BC,A66EB9,D87694',
   '{{filament}} @ {{temp}}°C',  // drying badge: filament code + universal °C
   'Filament (g)',  // maintenance interval types (#3086)
+  'Timelapse',  // camera recordings: "timelapse" is the usual TR term for the feature
 ];
 
 const RU_COGNATES = [
@@ -545,6 +552,7 @@ const NL_COGNATES = [
   'Warm', '{{weight}}g', 'Workflow',
   'Filament (g)', '1 print', '{{count}} prints', 'prints',  // maintenance interval types (#3086)
   'Link',  // external slot link field (#3874): the word used in this language too
+  'Live video', 'Live, {{fps}} fps',  // camera recordings: "live video" is the NL term
 ];
 
 // Polish cognates — brand names, acronyms, format strings and the technical
@@ -583,6 +591,7 @@ const PL_COGNATES = [
   'A4 (210 × 297 mm)', 'Letter',  // paper formats, as Polish names them
   'Filament (g)',  // maintenance interval types (#3086)
   'Link',  // external slot link field (#3874): the word used in this language too
+  '{{hours}} h → {{duration}}',  // camera recordings: "h" is the PL hour unit
 ];
 
 const IDENTICAL_TO_EN_ALLOWED = {

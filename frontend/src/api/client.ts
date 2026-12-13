@@ -160,6 +160,57 @@ async function postForBlob(endpoint: string, data: unknown, signal?: AbortSignal
   return response.blob();
 }
 
+// ---- Camera recordings ----
+export type RecordingKind = 'video' | 'timelapse';
+export type RecordingStatus = 'recording' | 'finalizing' | 'completed' | 'interrupted' | 'failed';
+
+export interface Recording {
+  id: string;
+  printer_id: number;
+  printer_name: string;
+  kind: RecordingKind;
+  status: RecordingStatus;
+  started_at: string;
+  ended_at: string | null;
+  duration_seconds: number | null;
+  elapsed_seconds: number | null;
+  frames: number;
+  size_bytes: number;
+  source_fps: number | null;
+  output_fps: number | null;
+  interval_seconds: number | null;
+  frame_skip: number | null;
+  stop_on_print_end: boolean;
+  print_name: string | null;
+  stop_reason: string | null;
+  error: string | null;
+  has_thumbnail: boolean;
+  extra: { title?: string | null; resumed_from?: string };
+  connected?: boolean;
+  last_frame_age?: number | null;
+}
+
+export interface RecordingList {
+  recordings: Recording[];
+  disk: { used_bytes: number; free_bytes: number; total_bytes: number };
+}
+
+export interface RecordingDefaults {
+  interval_seconds: number;
+  output_fps: number;
+  min_interval_seconds: number;
+  max_interval_seconds: number;
+  max_frame_skip: number;
+}
+
+export interface StartRecordingRequest {
+  kind: RecordingKind;
+  interval_seconds?: number | null;
+  frame_skip?: number | null;
+  output_fps?: number;
+  stop_on_print_end?: boolean;
+}
+
 async function request<T>(
   endpoint: string,
   options: RequestInit = {}
@@ -8618,6 +8669,29 @@ export const api = {
   // printer runs a queue job of the caller's (#3854).
   getCameraAccess: (printerId: number) =>
     request<{ allowed: boolean }>(`/printers/${printerId}/camera/access`),
+  // Server-side camera recordings (live video + timelapse)
+  getRecordings: (params?: { printer_id?: number; kind?: RecordingKind }) => {
+    const q = new URLSearchParams();
+    if (params?.printer_id != null) q.set('printer_id', String(params.printer_id));
+    if (params?.kind) q.set('kind', params.kind);
+    const qs = q.toString();
+    return request<RecordingList>(`/recordings${qs ? `?${qs}` : ''}`);
+  },
+  getActiveRecordings: (printerId?: number) =>
+    request<Recording[]>(`/recordings/active${printerId != null ? `?printer_id=${printerId}` : ''}`),
+  getRecordingDefaults: () => request<RecordingDefaults>('/recordings/defaults'),
+  startRecording: (printerId: number, body: StartRecordingRequest) =>
+    request<Recording>(`/printers/${printerId}/recordings`, { method: 'POST', body: JSON.stringify(body) }),
+  stopRecording: (recordingId: string) =>
+    request<Recording>(`/recordings/${encodeURIComponent(recordingId)}/stop`, { method: 'POST' }),
+  renameRecording: (recordingId: string, title: string | null) =>
+    request<Recording>(`/recordings/${encodeURIComponent(recordingId)}`, { method: 'PATCH', body: JSON.stringify({ title }) }),
+  deleteRecording: (recordingId: string) =>
+    request<{ deleted: string }>(`/recordings/${encodeURIComponent(recordingId)}`, { method: 'DELETE' }),
+  getRecordingVideoUrl: (recordingId: string, download = false) =>
+    withMediaToken(`${API_BASE}/recordings/${encodeURIComponent(recordingId)}/recording-video${download ? '?download=true' : ''}`),
+  getRecordingThumbnailUrl: (recordingId: string, version?: string | number) =>
+    withMediaToken(`${API_BASE}/recordings/${encodeURIComponent(recordingId)}/thumbnail${version != null ? `?v=${encodeURIComponent(String(version))}` : ''}`),
   diagnoseCamera: (printerId: number) =>
     request<CameraDiagnoseResult>(`/printers/${printerId}/camera/diagnose`, { method: 'POST' }),
   diagnosePrinter: (printerId: number) =>

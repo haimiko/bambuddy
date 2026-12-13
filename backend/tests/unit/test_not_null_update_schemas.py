@@ -31,6 +31,7 @@ NOT_A_ROW_UPDATE = {
     "SpoolWeightUpdate": "a Spoolman spool, not a database row",
     "SpoolTagLinkRequest": "a Spoolman spool, not a database row",
     "SpoolmanFilamentPatch": "a Spoolman filament, not a database row",
+    "RenameRecordingRequest": "a camera recording's JSON sidecar, not a database row; null clears the title",
     "FilamentProfileDefaultWrite": "replaces a default as a whole; its validator reads a null key field as empty",
 }
 

@@ -78,6 +78,7 @@ from backend.app.api.routes import (
     printers,
     project_labels,
     projects,
+    recordings,
     scheduled_dryings,
     settings as settings_routes,
     slice_jobs,
@@ -13805,6 +13806,15 @@ async def lifespan(app: FastAPI):
     # Start camera stream orphan cleanup
     start_camera_cleanup()
 
+    # Server-side camera recordings: close off what the last run left open and
+    # resume the recordings that were running.
+    try:
+        from backend.app.services.camera_recorder import recording_manager
+
+        await recording_manager.startup()
+    except Exception as e:
+        logging.warning("Failed to resume camera recordings: %s", e)
+
     # Start the backstop for MQTT sessions paho has stopped recovering (#2732)
     start_connection_watchdog()
 
@@ -13889,6 +13899,13 @@ async def lifespan(app: FastAPI):
     from backend.app.services.loop_watchdog import stop_loop_watchdog
 
     stop_loop_watchdog()
+    # Finish camera recordings before their camera upstreams go away.
+    try:
+        from backend.app.services.camera_recorder import recording_manager
+
+        await recording_manager.shutdown()
+    except Exception as e:
+        logging.warning("Failed to stop camera recordings: %s", e)
     # Tear down all camera fan-out broadcasters (#1089) so subscribers exit
     # cleanly rather than waiting on a queue that nothing will ever fill.
     try:
@@ -14057,6 +14074,7 @@ PUBLIC_API_PATTERNS = [
     "/project-image/",  # /archives/{id}/project-image/{path}
     "/qrcode",  # /archives/{id}/qrcode
     "/timelapse",  # /archives/{id}/timelapse (video)
+    "/recording-video",  # /recordings/{id}/recording-video (<video src>, media token)
     "/cover",  # /printers/{id}/cover
     "/icon",  # /external-links/{id}/icon
     # Camera (streams loaded via <img> tag)
@@ -14520,6 +14538,7 @@ app.include_router(announcements.router, prefix=app_settings.api_prefix)
 app.include_router(maintenance.router, prefix=app_settings.api_prefix)
 app.include_router(camera.router, prefix=app_settings.api_prefix)
 app.include_router(camwall.router, prefix=app_settings.api_prefix)
+app.include_router(recordings.router, prefix=app_settings.api_prefix)
 app.include_router(external_links.router, prefix=app_settings.api_prefix)
 app.include_router(projects.router, prefix=app_settings.api_prefix)
 app.include_router(library.router, prefix=app_settings.api_prefix)

@@ -53,6 +53,7 @@ from backend.app.services.camera import (
 )
 from backend.app.services.camera_fanout import (
     MjpegBroadcaster,
+    UpstreamFactory,
     active_broadcaster_keys,
     get_or_create_broadcaster,
     get_subscriber_count,
@@ -1468,6 +1469,140 @@ async def camera_stream(
             "Expires": "0",
         },
     )
+
+
+def _jpeg_from_chunk(chunk: bytes) -> bytes | None:
+    """The JPEG inside one multipart chunk a fan-out broadcaster pumps, or None
+    for a non-image part (the text/plain error parts the generators emit)."""
+    head_end = chunk.find(b"\r\n\r\n")
+    if head_end < 0:
+        return None
+    if b"image/jpeg" not in chunk[:head_end]:
+        return None
+    body = chunk[head_end + 4 :]
+    if body.endswith(b"\r\n"):
+        body = body[:-2]
+    return body if body.startswith(b"\xff\xd8") else None
+
+
+class ServerCameraFeed:
+    """A server-side subscription to a printer's shared camera upstream.
+
+    Made by :func:`server_camera_feed` for consumers that run without a browser
+    (the recorder). It is one more subscriber of the same fan-out broadcaster
+    the viewers use, so it never opens a second connection to the printer and
+    keeps the upstream alive while it lasts.
+    """
+
+    def __init__(self, printer: Printer, queue: asyncio.Queue[bytes], fps: int) -> None:
+        self.printer_id = printer.id
+        self.printer_name = printer.name
+        self.rotation = printer.camera_rotation or 0
+        self.fps = fps
+        self._queue = queue
+
+    async def frames(self, poll_seconds: float = 2.0):
+        """Yield raw JPEG frames; yield None every ``poll_seconds`` without one
+        (so the caller can check its own stop flag), and end when the upstream
+        is gone."""
+        while True:
+            try:
+                chunk = await asyncio.wait_for(self._queue.get(), timeout=poll_seconds)
+            except TimeoutError:
+                yield None
+                continue
+            if chunk == b"":  # camera_fanout._UPSTREAM_GONE
+                return
+            jpeg = _jpeg_from_chunk(chunk)
+            if jpeg is not None:
+                yield jpeg
+
+
+@contextlib.asynccontextmanager
+async def server_camera_feed(printer_id: int, fps: int | None = None):
+    """Subscribe a server-side consumer to the printer's camera.
+
+    Mirrors what ``camera_stream`` does for a browser viewer -- same broadcaster
+    key, same upstream factory, same chamber-light hold -- so viewers and the
+    recorder share one printer connection whichever of them started it. The
+    upstream's fps is fixed by whoever creates the broadcaster; ``fps`` only
+    applies when this feed is the first.
+    """
+    async with database.async_session() as db:
+        printer = await get_printer_or_404(printer_id, db)
+
+    camera_url = printer.external_camera_url if printer.external_camera_enabled else None
+    external = bool(camera_url)
+    single_reader = False
+    factory: UpstreamFactory
+    if camera_url:
+        from backend.app.services.external_camera import generate_mjpeg_stream
+
+        fps = min(max(fps or 15, 1), 15)
+        ext_url: str = camera_url
+        camera_type = printer.external_camera_type or ""
+        fanout_key = _external_fanout_key(printer_id, ext_url, camera_type)
+        await _retire_other_external_broadcasters(printer_id, keep=fanout_key)
+        ext_fps = fps
+
+        def external_factory(disconnect_event: asyncio.Event):
+            return _external_upstream(
+                generate_mjpeg_stream, printer_id, ext_url, camera_type, ext_fps, disconnect_event
+            )
+
+        factory = external_factory
+        single_reader = not printer.external_camera_snapshot_url
+    else:
+        chamber = is_chamber_image_model(printer.model)
+        fps = min(max(fps or 30, 1), 5 if chamber else 30)
+        stream_generator = generate_chamber_mjpeg_stream if chamber else generate_rtsp_mjpeg_stream
+        fanout_key = f"printer-{printer_id}"
+        upstream_stream_id = _new_fanout_stream_id(printer_id)
+        printer_fps = fps
+
+        def printer_factory(disconnect_event: asyncio.Event):
+            return stream_generator(
+                ip_address=printer.ip_address,
+                access_code=printer.access_code,
+                model=printer.model,
+                fps=printer_fps,
+                stream_id=upstream_stream_id,
+                disconnect_event=disconnect_event,
+                printer_id=printer_id,
+            )
+
+        factory = printer_factory
+
+    _stream_start_times.setdefault(printer_id, time.time())
+    async with camera_light(printer, wait=False):
+        broadcaster = await get_or_create_broadcaster(fanout_key, factory)
+        try:
+            queue = await broadcaster.subscribe()
+        except RuntimeError:
+            broadcaster = await get_or_create_broadcaster(fanout_key, factory)
+            queue = await broadcaster.subscribe()
+        if external:
+            _active_external_streams[printer_id] = _active_external_streams.get(printer_id, 0) + 1
+            if single_reader:
+                _external_live_readers[printer_id] = _external_live_readers.get(printer_id, 0) + 1
+        logger.info("Recorder attached to %s (subscribers=%d)", fanout_key, broadcaster.subscriber_count)
+        try:
+            yield ServerCameraFeed(printer, queue, fps)
+        finally:
+            remaining = await broadcaster.unsubscribe(queue)
+            if external:
+                count = _active_external_streams.get(printer_id, 0) - 1
+                if count > 0:
+                    _active_external_streams[printer_id] = count
+                else:
+                    _active_external_streams.pop(printer_id, None)
+                if single_reader:
+                    readers = _external_live_readers.get(printer_id, 0) - 1
+                    if readers > 0:
+                        _external_live_readers[printer_id] = readers
+                    else:
+                        _external_live_readers.pop(printer_id, None)
+            logger.info("Recorder detached from %s (subscribers=%d)", fanout_key, remaining)
 
 
 @router.get("/{printer_id}/camera/stop")
