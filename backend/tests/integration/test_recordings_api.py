@@ -172,3 +172,19 @@ class TestRecordingsAPI:
     async def test_path_traversal_ids_are_rejected(self, async_client: AsyncClient, recorder):
         response = await async_client.get("/api/v1/recordings/..%2F..%2Fbambuddy/recording-video")
         assert response.status_code == 404
+
+    @pytest.mark.asyncio
+    @pytest.mark.integration
+    async def test_deleting_the_printer_stops_its_recordings(
+        self, async_client: AsyncClient, printer_factory, recorder
+    ):
+        printer = await printer_factory()
+        started = await async_client.post(f"/api/v1/printers/{printer.id}/recordings", json={"kind": "video"})
+        rec_id = started.json()["id"]
+        session = recorder.get_active(rec_id)
+
+        assert (await async_client.delete(f"/api/v1/printers/{printer.id}")).status_code == 200
+        await asyncio.wait_for(session.wait(), timeout=5)
+        meta = cr.read_meta(rec_id)
+        assert meta.stop_reason == "printer_removed"
+        assert meta.status == "completed"
