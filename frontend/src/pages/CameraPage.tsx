@@ -10,6 +10,7 @@ import { useStreamTokenSync } from '../hooks/useCameraStreamToken';
 import { ChamberLight } from '../components/icons/ChamberLight';
 import { SkipObjectsModal, SkipObjectsIcon } from '../components/SkipObjectsModal';
 import { CameraDiagnoseModal } from '../components/CameraDiagnoseModal';
+import { RecordingControls } from '../components/RecordingControls';
 import { useStreamImgRef } from '../hooks/useStreamImgRef';
 import { useCameraViewerId } from '../hooks/useCameraViewerId';
 import { isSideways, useSidewaysBox } from '../hooks/useSidewaysBox';
@@ -750,6 +751,12 @@ function CameraView({ onPoppedIn }: { onPoppedIn: () => void }) {
           {printer?.name || `Printer ${id}`}
         </h1>
         <div className="flex items-center gap-2">
+          {/* Server-side recording: live video + timelapse */}
+          <RecordingControls
+            printerId={id}
+            printing={status?.state === 'RUNNING' || status?.state === 'PAUSE' || status?.state === 'PREPARE'}
+            cameraFps={fps}
+          />
           {/* Mode toggle */}
           <div className="flex bg-bambu-dark rounded p-0.5">
             <button

@@ -2,6 +2,11 @@
 
 All notable changes to Bambuddy will be documented in this file.
 
+## [Fork] camera recordings
+
+### Added
+- **Record the camera on the server: full video and timelapses (#3985, requested and contributed by @haimiko)**: The camera window (pop-out and embedded viewer) has two new buttons. **Record** saves the live stream as it is; **Timelapse** opens its settings: one frame every N seconds or every Nth frame, the playback rate, and whether to stop when the print ends, with an estimate of the result for a 1, 3 and 8 hour print. The default is one frame every 10 seconds played at 30 fps (300x), so a 3 hour print becomes a 36 second clip. The recording runs on the server as one more viewer of the printer's shared camera connection, so it keeps going when the browser is closed and adds no second connection to the printer. A video keeps a constant frame rate, repeating the last frame while the camera is slow, and a camera that drops out is reconnected. After a restart, a recording that was running is saved as interrupted and started again. The new **Recordings** page lists what is recording and what is saved, by printer and type, with the disk space used and free, and plays, downloads, renames and deletes recordings. Files are MP4 (H.264) under `recordings/` in the data directory. Recordings need `camera:view`; `camera:view_own` does not cover them.
+
 ## [1.4.0] - 2026-12-11
 
 ### Added

@@ -20,6 +20,7 @@ import { lazyPage } from './utils/lazyPage';
 // Every page loads as its own file when first opened (#3175).
 const PrintersPage = lazyPage(() => import('./pages/PrintersPage'), 'PrintersPage');
 const ArchivesPage = lazyPage(() => import('./pages/ArchivesPage'), 'ArchivesPage');
+const RecordingsPage = lazyPage(() => import('./pages/RecordingsPage'), 'RecordingsPage');
 const QueuePage = lazyPage(() => import('./pages/QueuePage'), 'QueuePage');
 const StatsPage = lazyPage(() => import('./pages/StatsPage'), 'StatsPage');
 const SettingsPage = lazyPage(() => import('./pages/SettingsPage'), 'SettingsPage');
@@ -246,6 +247,7 @@ function App() {
                   <Route path="archives" element={<ArchivesPage />} />
                   {/* An archive opens over the list (archive redesign P4). */}
                   <Route path="archives/:id" element={<ArchivesPage />} />
+                  <Route path="recordings" element={<RecordingsPage />} />
                   <Route path="queue" element={<QueuePage />} />
                   {/* Slicer Pipelines (#1425) — Pipelines tab lives on the
                       Print Queue page (Queue + History + Timeline +
