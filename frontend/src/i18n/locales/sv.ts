@@ -4170,6 +4170,7 @@ errors: {
     record: 'Spela in',
     timelapse: 'Timelapse',
     startVideoTooltip: 'Spela in kamerans livebild på servern (fortsätter om du stänger fönstret)',
+    startVideoTooltipPrinting: 'Spela in kamerans livebild på servern tills utskriften är klar (fortsätter om du stänger fönstret)',
     startTimelapseTooltip: 'Starta en timelapse som spelas in på servern',
     stopVideo: 'Stoppa inspelningen och spara',
     stopTimelapse: 'Stoppa timelapse och spara ({{frames}} bilder tagna)',

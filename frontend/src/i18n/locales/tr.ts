@@ -4111,6 +4111,7 @@ export default {
     record: 'Kaydet',
     timelapse: 'Timelapse',
     startVideoTooltip: 'Canlı kamera yayınını sunucuda kaydet (bu pencereyi kapatsanız da devam eder)',
+    startVideoTooltipPrinting: 'Canlı kamera yayınını baskı bitene kadar sunucuda kaydet (bu pencereyi kapatsanız da devam eder)',
     startTimelapseTooltip: 'Sunucuda kaydedilen bir timelapse başlat',
     stopVideo: 'Kaydı durdur ve kaydet',
     stopTimelapse: 'Timelapse\'i durdur ve kaydet ({{frames}} kare yakalandı)',

@@ -4096,6 +4096,7 @@ export default {
     record: 'Enregistrer',
     timelapse: 'Timelapse',
     startVideoTooltip: 'Enregistrer le flux de la caméra sur le serveur (continue si vous fermez cette fenêtre)',
+    startVideoTooltipPrinting: 'Enregistrer le flux de la caméra sur le serveur jusqu\'à la fin de l\'impression (continue si vous fermez cette fenêtre)',
     startTimelapseTooltip: 'Démarrer un timelapse enregistré sur le serveur',
     stopVideo: 'Arrêter l\'enregistrement et sauvegarder',
     stopTimelapse: 'Arrêter le timelapse et sauvegarder ({{frames}} images capturées)',

@@ -52,7 +52,19 @@ describe('RecordingControls', () => {
     render(<RecordingControls printerId={1} />);
     fireEvent.click(await screen.findByText('Record'));
 
-    await waitFor(() => expect(start).toHaveBeenCalledWith(1, { kind: 'video' }));
+    await waitFor(() => expect(start).toHaveBeenCalledWith(1, { kind: 'video', stop_on_print_end: false }));
+  });
+
+  it('stops a video started during a print when the print ends', async () => {
+    vi.spyOn(api, 'getActiveRecordings').mockResolvedValue([]);
+    const start = vi.spyOn(api, 'startRecording').mockResolvedValue(activeRecording({ stop_on_print_end: true }));
+
+    render(<RecordingControls printerId={1} printing />);
+    const record = await screen.findByText('Record');
+    expect(record.closest('button')?.title).toMatch(/until the print finishes/);
+    fireEvent.click(record);
+
+    await waitFor(() => expect(start).toHaveBeenCalledWith(1, { kind: 'video', stop_on_print_end: true }));
   });
 
   it('opens timelapse settings with the recommended defaults and starts one', async () => {

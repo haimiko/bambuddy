@@ -4140,6 +4140,7 @@ export default {
     record: 'Record',
     timelapse: 'Timelapse',
     startVideoTooltip: 'Record the live camera stream on the server (keeps running when you close this window)',
+    startVideoTooltipPrinting: 'Record the live camera stream on the server until the print finishes (keeps running when you close this window)',
     startTimelapseTooltip: 'Start a timelapse recorded on the server',
     stopVideo: 'Stop recording and save',
     stopTimelapse: 'Stop timelapse and save ({{frames}} frames captured)',

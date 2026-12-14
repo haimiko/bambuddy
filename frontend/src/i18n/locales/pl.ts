@@ -4140,6 +4140,7 @@ export default {
     record: 'Nagrywaj',
     timelapse: 'Timelapse',
     startVideoTooltip: 'Nagrywaj obraz z kamery na serwerze (działa dalej po zamknięciu tego okna)',
+    startVideoTooltipPrinting: 'Nagrywaj obraz z kamery na serwerze do zakończenia wydruku (działa dalej po zamknięciu tego okna)',
     startTimelapseTooltip: 'Uruchom timelapse nagrywany na serwerze',
     stopVideo: 'Zatrzymaj nagrywanie i zapisz',
     stopTimelapse: 'Zatrzymaj timelapse i zapisz (przechwycono {{frames}} klatek)',

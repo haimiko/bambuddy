@@ -4095,6 +4095,7 @@ export default {
     record: '錄影',
     timelapse: '縮時攝影',
     startVideoTooltip: '在伺服器上錄製即時攝影機畫面（關閉此視窗後仍會繼續）',
+    startVideoTooltipPrinting: '在伺服器上錄製即時攝影機畫面，直到列印完成（關閉此視窗後仍會繼續）',
     startTimelapseTooltip: '在伺服器上開始縮時攝影',
     stopVideo: '停止錄影並儲存',
     stopTimelapse: '停止縮時攝影並儲存（已拍攝 {{frames}} 張畫格）',

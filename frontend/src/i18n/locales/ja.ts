@@ -4108,6 +4108,7 @@ export default {
     record: '録画',
     timelapse: 'タイムラプス',
     startVideoTooltip: 'ライブカメラ映像をサーバーで録画します（このウィンドウを閉じても続きます）',
+    startVideoTooltipPrinting: '印刷が終わるまでライブカメラ映像をサーバーで録画します（このウィンドウを閉じても続きます）',
     startTimelapseTooltip: 'サーバーでタイムラプスを開始',
     stopVideo: '録画を停止して保存',
     stopTimelapse: 'タイムラプスを停止して保存（{{frames}} フレーム取得済み）',

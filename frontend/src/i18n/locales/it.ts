@@ -4095,6 +4095,7 @@ export default {
     record: 'Registra',
     timelapse: 'Timelapse',
     startVideoTooltip: 'Registra lo stream live della telecamera sul server (continua anche se chiudi questa finestra)',
+    startVideoTooltipPrinting: 'Registra lo stream live della telecamera sul server fino al termine della stampa (continua anche se chiudi questa finestra)',
     startTimelapseTooltip: 'Avvia un timelapse registrato sul server',
     stopVideo: 'Interrompi la registrazione e salva',
     stopTimelapse: 'Interrompi il timelapse e salva ({{frames}} fotogrammi acquisiti)',
