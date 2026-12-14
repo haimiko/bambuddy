@@ -220,6 +220,8 @@ async def test_timelapse_frame_skip_keeps_every_nth_frame(rec_dir, fake_encoder,
     # The encoder runs at the playback rate for a timelapse.
     args = fake_encoder[0].args
     assert args[args.index("-framerate") + 1] == "12"
+    # One keyframe per second of video, so seeking (frame skipping) is cheap.
+    assert args[args.index("-g") + 1] == "12"
     meta = cr.read_meta(session.id)
     assert meta.status == "completed"
     assert meta.frames == 3
