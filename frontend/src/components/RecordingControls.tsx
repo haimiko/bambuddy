@@ -127,10 +127,12 @@ export function RecordingControls({ printerId, printing = false, cameraFps, comp
         </button>
       ) : (
         <button
-          onClick={() => startMutation.mutate({ kind: 'video' })}
+          // Started during a print, the video stops and saves when the print ends;
+          // otherwise it runs until stopped.
+          onClick={() => startMutation.mutate({ kind: 'video', stop_on_print_end: printing })}
           disabled={busy}
           className={`${btn} text-bambu-gray hover:text-white hover:bg-bambu-dark-tertiary`}
-          title={t('recordings.startVideoTooltip')}
+          title={printing ? t('recordings.startVideoTooltipPrinting') : t('recordings.startVideoTooltip')}
         >
           <Circle className="w-3.5 h-3.5 text-red-500 fill-red-500" />
           {!compact && <span>{t('recordings.record')}</span>}

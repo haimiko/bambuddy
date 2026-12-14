@@ -4106,6 +4106,7 @@ export default {
     record: 'Gravar',
     timelapse: 'Timelapse',
     startVideoTooltip: 'Gravar a transmissão ao vivo da câmera no servidor (continua se você fechar esta janela)',
+    startVideoTooltipPrinting: 'Gravar a transmissão ao vivo da câmera no servidor até a impressão terminar (continua se você fechar esta janela)',
     startTimelapseTooltip: 'Iniciar um timelapse gravado no servidor',
     stopVideo: 'Parar a gravação e salvar',
     stopTimelapse: 'Parar o timelapse e salvar ({{frames}} quadros capturados)',

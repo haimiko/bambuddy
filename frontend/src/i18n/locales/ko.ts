@@ -3950,6 +3950,7 @@ export default {
     record: '녹화',
     timelapse: '타임랩스',
     startVideoTooltip: '라이브 카메라 스트림을 서버에서 녹화합니다 (이 창을 닫아도 계속됩니다)',
+    startVideoTooltipPrinting: '출력이 끝날 때까지 라이브 카메라 스트림을 서버에서 녹화합니다 (이 창을 닫아도 계속됩니다)',
     startTimelapseTooltip: '서버에서 타임랩스 시작',
     stopVideo: '녹화 중지 및 저장',
     stopTimelapse: '타임랩스 중지 및 저장 ({{frames}}개 프레임 캡처됨)',

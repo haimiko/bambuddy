@@ -4106,6 +4106,7 @@ export default {
     record: '录制',
     timelapse: '延时摄影',
     startVideoTooltip: '在服务器上录制实时摄像头画面（关闭此窗口后仍会继续）',
+    startVideoTooltipPrinting: '在服务器上录制实时摄像头画面，直到打印完成（关闭此窗口后仍会继续）',
     startTimelapseTooltip: '在服务器上开始延时摄影',
     stopVideo: '停止录制并保存',
     stopTimelapse: '停止延时摄影并保存（已拍摄 {{frames}} 帧）',

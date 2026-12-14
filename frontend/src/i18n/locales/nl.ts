@@ -4149,6 +4149,7 @@ export default {
     record: 'Opnemen',
     timelapse: 'Timelapse',
     startVideoTooltip: 'De live camerastream op de server opnemen (gaat door als je dit venster sluit)',
+    startVideoTooltipPrinting: 'De live camerastream op de server opnemen tot de print klaar is (gaat door als je dit venster sluit)',
     startTimelapseTooltip: 'Een timelapse op de server starten',
     stopVideo: 'Opname stoppen en opslaan',
     stopTimelapse: 'Timelapse stoppen en opslaan ({{frames}} beelden vastgelegd)',

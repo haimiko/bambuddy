@@ -4119,6 +4119,7 @@ export default {
     record: 'Aufnehmen',
     timelapse: 'Zeitraffer',
     startVideoTooltip: 'Den Live-Kamerastream auf dem Server aufnehmen (läuft weiter, wenn Sie dieses Fenster schließen)',
+    startVideoTooltipPrinting: 'Den Live-Kamerastream auf dem Server aufnehmen, bis der Druck fertig ist (läuft weiter, wenn Sie dieses Fenster schließen)',
     startTimelapseTooltip: 'Einen Zeitraffer auf dem Server starten',
     stopVideo: 'Aufnahme beenden und speichern',
     stopTimelapse: 'Zeitraffer beenden und speichern ({{frames}} Bilder aufgenommen)',
