@@ -13,11 +13,11 @@ import {
   Timer,
   Trash2,
   Video,
-  X,
   AlertTriangle,
 } from 'lucide-react';
 import { api, type Recording, type RecordingKind } from '../api/client';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { RecordingPlayerModal } from '../components/RecordingPlayerModal';
 import { formatBytes, formatDuration } from '../utils/recordingFormat';
 import { useToast } from '../contexts/ToastContext';
 
@@ -192,7 +192,9 @@ export function RecordingsPage() {
         </div>
       )}
 
-      {playing && <PlayerModal rec={playing} onClose={() => setPlaying(null)} />}
+      {playing && (
+        <RecordingPlayerModal rec={playing} title={recordingTitle(playing)} onClose={() => setPlaying(null)} />
+      )}
 
       {deleting && (
         <ConfirmModal
@@ -404,48 +406,6 @@ function RecordingCard({
             </button>
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function PlayerModal({ rec, onClose }: { rec: Recording; onClose: () => void }) {
-  const { t } = useTranslation();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={onClose}>
-      <div className="w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-2 text-white">
-          <div className="min-w-0">
-            <div className="font-medium truncate">{recordingTitle(rec)}</div>
-            <div className="text-xs text-bambu-gray">
-              {rec.printer_name} · {formatDate(rec.started_at)}
-            </div>
-          </div>
-          <div className="flex items-center gap-1">
-            <a
-              href={api.getRecordingVideoUrl(rec.id, true)}
-              className="p-2 rounded hover:bg-white/10"
-              title={t('recordings.download')}
-            >
-              <Download className="w-5 h-5" />
-            </a>
-            <button onClick={onClose} className="p-2 rounded hover:bg-white/10" aria-label={t('common.close')}>
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-        <video
-          src={api.getRecordingVideoUrl(rec.id)}
-          controls
-          autoPlay
-          playsInline
-          className="w-full max-h-[80vh] bg-black rounded"
-        />
       </div>
     </div>
   );

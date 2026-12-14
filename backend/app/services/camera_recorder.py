@@ -371,6 +371,9 @@ class RecordingSession:
             "-vf", _video_filter(rotation),
             "-c:v", "libx264", "-preset", preset, "-crf", crf, "-pix_fmt", "yuv420p",
             *X264_BOUNDED_ARGS,
+            # A keyframe every second of video: the player's frame skipping
+            # seeks constantly, and each seek decodes from the last keyframe.
+            "-g", str(in_fps),
             "-r", str(in_fps),
             "-movflags", "+frag_keyframe+empty_moov+default_base_moof",
             "-f", "mp4", str(part),
